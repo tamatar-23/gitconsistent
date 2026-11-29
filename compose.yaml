@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: docker.io/pgvector/pgvector:pg17
+    container_name: gitconsistent-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gitconsistent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gitconsistent_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-gitconsistent}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - gitconsistent_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gitconsistent} -d ${POSTGRES_DB:-gitconsistent}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  gitconsistent_pgdata:
